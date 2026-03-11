@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="pt-pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CenoCup - Legends v29.5</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;600;700&display=swap');
+
+        :root {
+            --bg: #050508;
+            --card-glass: rgba(18, 18, 25, 0.98);
+            --neon: #00ff87;
+            --gold: #ffcc00;
+            --silver: #cbd5e0;
+            --bronze: #cd7f32;
+            --danger: #ff3e3e;
+            --blue: #00d4ff;
+            --text-main: #ffffff;
+            --text-dim: #9494a3;
+        }
+
+        body {
+            background: var(--bg);
+            background-image: radial-gradient(circle at 50% -20%, #1a1a2e 0%, #050508 100%);
+            color: var(--text-main); font-family: 'Rajdhani', sans-serif;
+            margin: 0; padding: 10px; display: flex; flex-direction: column; align-items: center;
+        }
+
+        .container { width: 100%; max-width: 1300px; }
+        header { text-align: center; padding: 30px 0; cursor: pointer; }
+        header h1 { font-family: 'Orbitron'; font-size: 2.2rem; letter-spacing: 4px; margin: 0; text-transform: uppercase; }
+        header h1 span { color: var(--neon); text-shadow: 0 0 15px rgba(0,255,135,0.3); }
+
+        /* TABS */
+        .tabs { display: flex; gap: 8px; justify-content: center; margin-bottom: 25px; flex-wrap: wrap; }
+        .tab-btn {
+            background: rgba(255,255,255,0.03); color: var(--text-dim);
+            padding: 12px 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);
+            cursor: pointer; font-family: 'Orbitron'; font-size: 0.65rem; transition: 0.3s;
+        }
+        .tab-btn.active { background: var(--neon); color: #000; box-shadow: 0 0 15px var(--neon); border-color: var(--neon); }
+
+        /* TABELAS */
+        .table-wrapper { background: var(--card-glass); border-radius: 18px; padding: 20px; border: 1px solid rgba(255,255,255,0.05); overflow-x: auto; margin-bottom: 25px; box-shadow: 0 10px 40px rgba(0,0,0,0.6); }
+        table { width: 100%; border-collapse: collapse; min-width: 1100px; }
+        th { text-align: center; padding: 15px; color: var(--text-dim); font-size: 0.7rem; text-transform: uppercase; border-bottom: 1px solid rgba(255,255,255,0.1); font-family: 'Orbitron'; }
+        td { padding: 15px; border-bottom: 1px solid rgba(255,255,255,0.03); text-align: center; }
+
+        /* HALL DA FAMA */
+        .season-card { background: rgba(255,255,255,0.02); border-radius: 25px; padding: 30px; margin-bottom: 40px; border: 1px solid rgba(255,255,255,0.05); }
+        .podium-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+        .p-unit { background: rgba(0,0,0,0.4); border-radius: 20px; padding: 20px; text-align: center; border: 1px solid rgba(255,255,255,0.05); }
+        .p-unit img { width: 90px; height: 90px; border-radius: 50%; object-fit: cover; margin-bottom: 15px; border: 4px solid #333; }
+        .rank-1 { border-bottom: 4px solid var(--gold); }
+        .rank-last { border-bottom: 4px solid var(--danger); background: rgba(255,62,62,0.05); }
+
+        /* DNA & RIVALRY */
+        .dna-card { background: var(--card-glass); border-radius: 20px; padding: 25px; border: 1px solid rgba(255,255,255,0.1); text-align: center; position: relative; overflow: hidden; }
+        .rival-box { margin-top: 15px; background: rgba(0,212,255,0.1); border: 1px dashed var(--blue); padding: 10px; border-radius: 12px; }
+        .dna-tag { font-family: 'Orbitron'; font-size: 0.6rem; padding: 4px 12px; border-radius: 20px; display: inline-block; margin-bottom: 10px; }
+        
+        /* ADMIN */
+        #admin { display: none; background: #0a0a0c; padding: 25px; border-radius: 20px; border: 2px solid var(--neon); margin-bottom: 30px; }
+        .edit-row { display: flex; gap: 8px; margin-bottom: 10px; background: rgba(255,255,255,0.03); padding: 10px; border-radius: 10px; }
+        input { background: #000; border: 1px solid #333; color: #fff; padding: 8px; border-radius: 5px; }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header onclick="openAdmin()">
+        <h1>CenoCup <span>- Legends</span></h1>
+        <div style="font-family:'Orbitron'; font-size:0.6rem; color:var(--text-dim); letter-spacing:5px;">ELITE PERFORMANCE & RIVALRIES</div>
+    </header>
+
+    <div id="admin">
+        <select id="admin-selector" onchange="renderEditor()" style="width:100%; margin-bottom:20px; padding:12px;"></select>
+        <div id="editor-container"></div>
+        <button onclick="addNewPlayer()" style="width:100%; margin-top:10px; background:transparent; border:1px solid var(--neon); color:var(--neon); padding:15px; cursor:pointer;">+ NOVA LENDA</button>
+        <button onclick="saveAll()" style="width:100%; margin-top:10px; background:var(--neon); border:none; padding:15px; font-weight:bold; cursor:pointer;">GRAVAR SISTEMA</button>
+        <button onclick="closeSeason()" style="width:100%; margin-top:10px; background:var(--danger); color:white; border:none; padding:15px; cursor:pointer;">FECHAR TEMPORADA</button>
+        <button onclick="exportDB()" style="width:100%; margin-top:10px; background:#222; color:white; border:none; padding:10px; cursor:pointer;">BACKUP JSON</button>
+        <button onclick="importDB()" style="width:100%; margin-top:5px; background:#222; color:white; border:none; padding:10px; cursor:pointer;">IMPORTAR JSON</button>
+    </div>
+
+    <div class="tabs">
+        <button id="t-tab" class="tab-btn active" onclick="switchTab('tabela')">🎮 Época</button>
+        <button id="r-tab" class="tab-btn" onclick="switchTab('ranking')">👑 Histórico</button>
+        <button id="g-tab" class="tab-btn" onclick="switchTab('galeria')">🏛️ Hall</button>
+        <button id="i-tab" class="tab-btn" onclick="switchTab('insights')">🧬 Insights</button>
+    </div>
+
+    <div id="view-tabela"><div class="table-wrapper"><table id="table-main"></table></div></div>
+    <div id="view-ranking" style="display:none"><div class="table-wrapper"><table id="table-ranking"></table></div></div>
+    <div id="view-galeria" style="display:none; flex-direction:column;"></div>
+    <div id="view-insights" style="display:none"><div id="insights-content" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap:25px;"></div></div>
+</div>
+
+<script>
+    const STORAGE_KEY = 'cenocup_v295';
+    let db = JSON.parse(localStorage.getItem(STORAGE_KEY)) || { atual: [], historico: [] };
+    let currentMode = 'atual';
+
+    function openAdmin() { if(prompt("Pass:") === '123') document.getElementById('admin').style.display='block'; }
+
+    function switchTab(mode) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        ['view-tabela', 'view-ranking', 'view-galeria', 'view-insights'].forEach(v => document.getElementById(v).style.display = 'none');
+        document.getElementById('view-' + mode).style.display = (mode === 'galeria') ? 'flex' : 'block';
+        document.getElementById(mode.charAt(0)+'-tab').classList.add('active');
+        if(mode === 'tabela') renderTable();
+        if(mode === 'ranking') renderRankingGeral();
+        if(mode === 'galeria') renderGallery();
+        if(mode === 'insights') renderInsights();
+    }
+
+    function calcForca(gp, gc) { return parseFloat(((gp * 3.5) - (gc * 2.5)).toFixed(1)); }
+    function calcAPR(v, e, d) { let t = (v + e + d) * 3; return t > 0 ? (((v*3)+e)/t*100).toFixed(1) : "0.0"; }
+
+    function renderTable() {
+        let list = [...db.atual];
+        list.sort((a,b) => ((b.v*3)+b.e) - ((a.v*3)+a.e) || (b.gp-b.gc) - (a.gp-a.gc));
+        document.getElementById('table-main').innerHTML = `<thead><tr><th>POS</th><th style="text-align:left">LENDA</th><th>PTS</th><th>APR%</th><th>V/E/D</th><th>GP/GS</th><th>FORÇA</th></tr></thead>
+        <tbody>${list.map((j, i) => `<tr><td>${i+1}º</td><td style="text-align:left"><b>${j.tecnico}</b></td><td style="color:var(--neon)">${(j.v*3)+j.e}</td><td>${calcAPR(j.v,j.e,j.d||0)}%</td><td>${j.v}/${j.e}/${j.d||0}</td><td>${j.gp}/${j.gc}</td><td style="color:var(--gold)">${calcForca(j.gp,j.gc)}</td></tr>`).join('')}</tbody>`;
+    }
+
+    function renderRankingGeral() {
+        let stats = {};
+        const proc = (l) => l.forEach(j => {
+            if(!stats[j.tecnico]) stats[j.tecnico] = { t:j.tecnico, pts:0, f:0, j:0, v:0, e:0, d:0 };
+            stats[j.tecnico].pts += (j.v*3)+j.e; stats[j.tecnico].f += calcForca(j.gp,j.gc);
+            stats[j.tecnico].j += (j.v+j.e+(j.d||0));
+        });
+        db.historico.forEach(h => proc(h.dados)); proc(db.atual);
+        let sorted = Object.values(stats).sort((a,b) => b.pts - a.pts);
+        document.getElementById('table-ranking').innerHTML = `<thead><tr><th>RANK</th><th style="text-align:left">LENDA</th><th>JOGOS</th><th>PONTOS</th><th>PPJ</th><th>FORÇA TOTAL</th></tr></thead>
+        <tbody>${sorted.map((j, i) => `<tr><td>${i+1}º</td><td style="text-align:left"><b>${j.t}</b></td><td>${j.j}</td><td style="color:var(--neon)">${j.pts}</td><td>${(j.pts/j.j || 0).toFixed(2)}</td><td style="color:var(--gold)">${j.f.toFixed(1)}</td></tr>`).join('')}</tbody>`;
+    }
+
+    function renderGallery() {
+        const gal = document.getElementById('view-galeria');
+        gal.innerHTML = db.historico.slice().reverse().map(h => `
+            <div class="season-card">
+                <div style="font-family:'Orbitron'; color:var(--neon); margin-bottom:20px;">${h.nome}</div>
+                <div class="podium-grid">
+                    <div class="p-unit rank-1"><img src="${h.dados[0].foto}" onerror="this.src='https://cdn-icons-png.flaticon.com/512/166/166120.png'"><br>🥇 <b>${h.dados[0].tecnico}</b></div>
+                    <div class="p-unit"><img src="${h.dados[1]?h.dados[1].foto:''}" onerror="this.src='https://cdn-icons-png.flaticon.com/512/166/166120.png'"><br>🥈 <b>${h.dados[1]?h.dados[1].tecnico:'-'}</b></div>
+                    <div class="p-unit"><img src="${h.dados[2]?h.dados[2].foto:''}" onerror="this.src='https://cdn-icons-png.flaticon.com/512/166/166120.png'"><br>🥉 <b>${h.dados[2]?h.dados[2].tecnico:'-'}</b></div>
+                    <div class="p-unit rank-last"><img src="${h.dados[h.dados.length-1].foto}" onerror="this.src='https://cdn-icons-png.flaticon.com/512/166/166120.png'"><br>💩 <b>${h.dados[h.dados.length-1].tecnico}</b></div>
+                </div>
+            </div>`).join('');
+    }
+
+    function renderInsights() {
+        let stats = [];
+        const all = [...db.historico.flatMap(h => h.dados), ...db.atual];
+        let map = {};
+        all.forEach(j => {
+            if(!map[j.tecnico]) map[j.tecnico] = { t:j.tecnico, gp:0, gc:0, j:0, f:0, foto:j.foto };
+            map[j.tecnico].gp += j.gp; map[j.tecnico].gc += j.gc; map[j.tecnico].j += (j.v+j.e+(j.d||0));
+            map[j.tecnico].f += calcForca(j.gp, j.gc);
+        });
+        stats = Object.values(map);
+
+        document.getElementById('insights-content').innerHTML = stats.map(s => {
+            // Lógica de Rivalidade: Encontrar quem tem Força mais próxima
+            let rival = stats.filter(r => r.t !== s.t).sort((a,b) => Math.abs(a.f - s.f) - Math.abs(b.f - s.f))[0];
+            let dna = (s.gp/s.j > 3.5) ? {c:'tag-ataque', l:'ROLO COMPRESSOR'} : (s.gc/s.j < 1.4 ? {c:'tag-defesa', l:'MURALHA'} : {c:'tag-misto', l:'ESTRATEGISTA'});
+
+            return `<div class="dna-card">
+                <img src="${s.foto}" style="width:70px; height:70px; border-radius:50%; border:2px solid var(--neon);" onerror="this.src='https://cdn-icons-png.flaticon.com/512/166/166120.png'">
+                <h3 style="font-family:'Orbitron'; margin:10px 0;">${s.t}</h3>
+                <div class="dna-tag ${dna.c}">${dna.l}</div>
+                <div class="rival-box">
+                    <small style="color:var(--blue); font-family:'Orbitron'; font-size:0.5rem;">⚔️ RIVAL DIRETO POR DESEMPENHO</small><br>
+                    <b style="font-size:1.1rem;">${rival ? rival.t : 'Sem rivais à altura'}</b><br>
+                    <small style="color:var(--text-dim)">Diferença de Força: ${rival ? Math.abs(s.f - rival.f).toFixed(1) : '0'}</small>
+                </div>
+            </div>`;
+        }).join('');
+    }
+
+    // ADMIN CORE
+    function renderEditor() {
+        const m = document.getElementById('admin-selector').value;
+        const target = m === 'atual' ? db.atual : db.historico[m].dados;
+        document.getElementById('editor-container').innerHTML = target.map((j, i) => `
+            <div class="edit-row">
+                <input style="width:100px" type="text" value="${j.tecnico}" onchange="upd('${m}',${i},'tecnico',this.value)">
+                <input style="flex:1" type="text" value="${j.foto||''}" placeholder="Link Foto" onchange="upd('${m}',${i},'foto',this.value)">
+                V<input type="number" style="width:35px" value="${j.v}" onchange="upd('${m}',${i},'v',parseInt(this.value))">
+                E<input type="number" style="width:35px" value="${j.e}" onchange="upd('${m}',${i},'e',parseInt(this.value))">
+                GP<input type="number" style="width:35px" value="${j.gp}" onchange="upd('${m}',${i},'gp',parseInt(this.value))">
+                GS<input type="number" style="width:35px" value="${j.gc}" onchange="upd('${m}',${i},'gc',parseInt(this.value))">
+            </div>`).join('');
+    }
+    function upd(m, idx, f, v) { if(m==='atual') db.atual[idx][f]=v; else db.historico[m].dados[idx][f]=v; }
+    function saveAll() { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); alert("SISTEMA SALVO!"); location.reload(); }
+    function addNewPlayer() { db.atual.push({tecnico:"Nova Lenda", foto:"", v:0, e:0, d:0, gp:0, gc:0}); renderEditor(); }
+    function exportDB() { 
+        const a = document.createElement('a'); a.href = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(db)); 
+        a.download = "cenocup_legends.json"; a.click(); 
+    }
+    function importDB() {
+        const inp = document.createElement('input'); inp.type = 'file';
+        inp.onchange = e => {
+            const r = new FileReader(); r.readAsText(e.target.files[0]);
+            r.onload = ev => { db = JSON.parse(ev.target.result); saveAll(); };
+        }; inp.click();
+    }
+    function closeSeason() {
+        let n = prompt("Nome da Season:");
+        if(n && db.atual.length) {
+            db.atual.sort((a,b) => ((b.v*3)+b.e) - ((a.v*3)+a.e));
+            db.historico.push({ nome: n, dados: JSON.parse(JSON.stringify(db.atual)) });
+            db.atual = db.atual.map(j => ({...j, v:0, e:0, d:0, gp:0, gc:0}));
+            saveAll();
+        }
+    }
+    const adminSel = document.getElementById('admin-selector');
+    adminSel.innerHTML = '<option value="atual">Temporada Atual</option>';
+    db.historico.forEach((h, i) => adminSel.innerHTML += `<option value="${i}">${h.nome}</option>`);
+    renderTable();
+</script>
+</body>
+</html>
